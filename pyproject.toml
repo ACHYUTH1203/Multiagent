@@ -1,0 +1,25 @@
+[project]
+name = "multiagent"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Achyuth",email = "achyuthrayal2@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.11,<4.0.0"
+dependencies = [
+    "langgraph (>=0.1.0)",
+    "langchain-core (>=0.2.0)",
+    "langchain-openai (>=0.1.0)",
+    "pydantic (>=2.0)",
+    "langchain-google-genai (>=4.4.0,<5.0.0)",
+    "fastapi (>=0.143.0,<0.144.0)",
+    "uvicorn (>=0.54.0,<0.55.0)",
+    "jinja2 (>=3.1.6,<4.0.0)",
+    "python-dotenv (>=1.2.4,<2.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

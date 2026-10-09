@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSentinel AI — SOC Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Bar -->
+        <header class="top-nav">
+            <div class="brand">
+                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                    <h1>CYBERSENTINEL <span>SOC AI</span></h1>
+                    <p class="subtitle">Multi-Agent Threat Intelligence Engine</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <span class="pulse-dot"></span>
+                <span class="status-text">SYSTEM ONLINE</span>
+                <span class="engine-badge"><i class="fa-solid fa-bolt"></i> Gemini 2.5 Flash</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Column: Inputs & Active Agents -->
+            <section class="card input-section">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-terminal"></i> Ingestion Payload</h2>
+                    <span class="hint">Multi-vector analysis</span>
+                </div>
+
+                <form id="socForm">
+                    <div class="input-group">
+                        <label for="email_content"><i class="fa-solid fa-envelope"></i> Phishing / Mail Payload</label>
+                        <textarea id="email_content" rows="2" placeholder="e.g. Urgent action required: Click http://spoofed-bank.com..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="file_metadata"><i class="fa-solid fa-file-code"></i> File & Malware Metadata</label>
+                        <textarea id="file_metadata" rows="2" placeholder="e.g. Binary payload dropped in temp directory .exe..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="network_traffic"><i class="fa-solid fa-network-wired"></i> Network Traffic Logs</label>
+                        <textarea id="network_traffic" rows="2" placeholder="e.g. High-frequency SYN flood detected across subnets..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="web_payload"><i class="fa-solid fa-globe"></i> Web App Request / Payload</label>
+                        <textarea id="web_payload" rows="2" placeholder="e.g. POST /login payload: ' OR 1=1 --"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="system_endpoint_logs"><i class="fa-solid fa-server"></i> System & Endpoint Logs</label>
+                        <textarea id="system_endpoint_logs" rows="2" placeholder="e.g. 50 failed SSH authentication attempts..."></textarea>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="primary-btn">
+                        <span><i class="fa-solid fa-microchip"></i> Execute Multi-Agent Evaluation</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column: Agent Fleet & Final Incident Report -->
+            <section class="card output-section">
+                
+                <!-- Agent Fleet Status -->
+                <div class="agent-fleet">
+                    <h3>Specialized Detection Fleet</h3>
+                    <div class="fleet-badges">
+                        <span class="agent-chip" id="chip-phishing"><i class="fa-solid fa-envelope-open-text"></i> Phishing</span>
+                        <span class="agent-chip" id="chip-malware"><i class="fa-solid fa-bug"></i> Malware</span>
+                        <span class="agent-chip" id="chip-network"><i class="fa-solid fa-diagram-project"></i> Network</span>
+                        <span class="agent-chip" id="chip-exploitation"><i class="fa-solid fa-code"></i> Exploit</span>
+                        <span class="agent-chip" id="chip-credential"><i class="fa-solid fa-key"></i> Credential</span>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Loading Spinner -->
+                <div id="loader" class="loader-container hidden">
+                    <div class="spinner"></div>
+                    <p>Agents cross-examining logs & performing debate...</p>
+                </div>
+
+                <!-- Empty State Prompt -->
+                <div id="emptyState" class="empty-state">
+                    <i class="fa-solid fa-shield-virus empty-icon"></i>
+                    <p>Awaiting payload ingestion. Fill inputs on the left and trigger analysis.</p>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results" class="results-container hidden">
+                    
+                    <div class="threat-banner">
+                        <div>
+                            <span class="meta-label">PRIMARY ATTACK TYPE</span>
+                            <h2 id="atkTypeVal" class="threat-title">-</h2>
+                        </div>
+                        <div class="tags">
+                            <span id="subTypeBadge" class="sub-badge">-</span>
+                            <span id="mitreBadge" class="mitre-badge">T0000</span>
+                        </div>
+                    </div>
+
+                    <div class="report-box">
+                        <h4><i class="fa-solid fa-gavel"></i> Moderator Summary</h4>
+                        <p id="moderatorVal" class="summary-text">-</p>
+                    </div>
+
+                    <div class="report-box">
+                        <h4><i class="fa-solid fa-magnifying-glass-chart"></i> Critical Evidence Extracted</h4>
+                        <ul id="evidenceList" class="evidence-list"></ul>
+                    </div>
+
+                    <div class="report-box">
+                        <h4><i class="fa-solid fa-brain"></i> Ultimate Judge Assessment & Verdict</h4>
+                        <p id="reasoningVal" class="reasoning-text">-</p>
+                    </div>
+
+                    <div class="report-box">
+                        <h4><i class="fa-solid fa-timeline"></i> Reconstructed Attack Sequence</h4>
+                        <ol id="atkChainList" class="attack-chain"></ol>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('socForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const loader = document.getElementById('loader');
+            const emptyState = document.getElementById('emptyState');
+            const results = document.getElementById('results');
+            const submitBtn = document.getElementById('submitBtn');
+
+            loader.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            results.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            const payload = {
+                email_content: document.getElementById('email_content').value,
+                file_metadata: document.getElementById('file_metadata').value,
+                network_traffic: document.getElementById('network_traffic').value,
+                web_payload: document.getElementById('web_payload').value,
+                system_endpoint_logs: document.getElementById('system_endpoint_logs').value
+            };
+
+            try {
+                const response = await fetch('/api/v1/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                const report = data.final_report;
+
+                document.getElementById('atkTypeVal').innerText = report.atk_type || 'None Detected';
+                document.getElementById('subTypeBadge').innerText = report.sub_type || 'N/A';
+                document.getElementById('mitreBadge').innerText = report.mitre_technique || 'N/A';
+                document.getElementById('moderatorVal').innerText = data.moderator_summary || '-';
+                document.getElementById('reasoningVal').innerText = report.reasoning || '-';
+
+                Object.keys(data.findings || {}).forEach(agent => {
+                    const chip = document.getElementById(`chip-${agent}`);
+                    if (chip) {
+                        if (data.findings[agent].detected) {
+                            chip.classList.add('active-threat');
+                        } else {
+                            chip.classList.remove('active-threat');
+                        }
+                    }
+                });
+
+                const evList = document.getElementById('evidenceList');
+                evList.innerHTML = '';
+                (report.evidence || []).forEach(ev => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${ev}`;
+                    evList.appendChild(li);
+                });
+
+                const chainList = document.getElementById('atkChainList');
+                chainList.innerHTML = '';
+                (report.atk_chain || []).forEach(step => {
+                    const li = document.createElement('li');
+                    li.innerText = step;
+                    chainList.appendChild(li);
+                });
+
+                results.classList.remove('hidden');
+            } catch (err) {
+                alert('Analysis error: ' + err.message);
+                emptyState.classList.remove('hidden');
+            } finally {
+                loader.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
