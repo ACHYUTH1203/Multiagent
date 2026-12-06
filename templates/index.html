@@ -1,216 +1,354 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberSentinel AI — SOC Dashboard</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberSentinel SOC AI — Multi-Agent Threat Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        mono: ["JetBrains Mono", "monospace"],
+                    },
+                },
+            },
+        };
+    </script>
 </head>
-<body>
-    <div class="app-container">
-        <!-- Header Bar -->
-        <header class="top-nav">
-            <div class="brand">
-                <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Header -->
+        <header class="bg-white border border-slate-200 rounded-2xl px-6 py-4 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xl shadow-sm">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
                 <div>
-                    <h1>CYBERSENTINEL <span>SOC AI</span></h1>
-                    <p class="subtitle">Multi-Agent Threat Intelligence Engine</p>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CYBERSENTINEL</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                            URL + MAD + Judge (Max 2 Loops)
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        URL HTML/CSS/JS Fetch &rarr; 5 Agents &rarr; Debate (MAD) &rarr; Moderator &rarr; Judge (Up to 2 Reinvestigations)
+                    </p>
                 </div>
             </div>
-            <div class="system-status">
-                <span class="pulse-dot"></span>
-                <span class="status-text">SYSTEM ONLINE</span>
-                <span class="engine-badge"><i class="fa-solid fa-bolt"></i> Gemini 2.5 Flash</span>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="loadDemoData()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                    <i class="fa-solid fa-flask mr-1"></i> Load Sample Inputs
+                </button>
+                <button type="button" onclick="clearAll()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Clear
+                </button>
             </div>
         </header>
 
-        <!-- Main Dashboard Grid -->
-        <main class="dashboard-grid">
-            
-            <!-- Left Column: Inputs & Active Agents -->
-            <section class="card input-section">
-                <div class="card-header">
-                    <h2><i class="fa-solid fa-terminal"></i> Ingestion Payload</h2>
-                    <span class="hint">Multi-vector analysis</span>
+        <!-- URL & Dedicated CSV / Network Input Boxes -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-6 space-y-4">
+            <div>
+                <label for="input-url" class="block text-xs font-bold uppercase tracking-wider text-blue-700 mb-1.5">
+                    <i class="fa-solid fa-link mr-1"></i> Target URL (Fetches HTML, CSS &amp; JavaScript)
+                </label>
+                <input
+                    id="input-url"
+                    type="text"
+                    placeholder="https://example.com/login or suspicious-site.example"
+                    class="w-full text-xs sm:text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500"
+                />
+                <div id="url-fetch-banner" class="mt-2 text-xs font-mono text-slate-500">
+                    URL asset fetcher ready. Enter a URL to extract HTML, CSS, and JS for Malware, Exploitation, Credential, and Phishing agents.
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div>
+                    <label for="input-network-traffic" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-network-wired text-blue-600 mr-1"></i> Network Agent Traffic Input
+                    </label>
+                    <textarea
+                        id="input-network-traffic"
+                        rows="4"
+                        placeholder="Paste network traffic logs, flow records, or CSV lines here..."
+                        class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500"
+                    ></textarea>
                 </div>
 
-                <form id="socForm">
-                    <div class="input-group">
-                        <label for="email_content"><i class="fa-solid fa-envelope"></i> Phishing / Mail Payload</label>
-                        <textarea id="email_content" rows="2" placeholder="e.g. Urgent action required: Click http://spoofed-bank.com..."></textarea>
+                <div>
+                    <label for="input-malware-csv" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-file-csv text-blue-600 mr-1"></i> MALWARE CSV
+                    </label>
+                    <textarea
+                        id="input-malware-csv"
+                        rows="4"
+                        placeholder="Paste MALWARE CSV rows (e.g., hash,filename,behavior,subtype)..."
+                        class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500"
+                    ></textarea>
+                </div>
+
+                <div>
+                    <label for="input-exploitation-csv" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-bug text-blue-600 mr-1"></i> EXPLOITATION CSV
+                    </label>
+                    <textarea
+                        id="input-exploitation-csv"
+                        rows="4"
+                        placeholder="Paste EXPLOITATION CSV rows (e.g., endpoint,payload,vuln_type,severity)..."
+                        class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="input-phishing" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-envelope-open-text text-blue-600 mr-1"></i> Phishing Message / Email / Website Text
+                    </label>
+                    <textarea
+                        id="input-phishing"
+                        rows="2"
+                        placeholder="Paste email body, SMS, message, or website text to judge if phishing..."
+                        class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500"
+                    ></textarea>
+                </div>
+                <div>
+                    <label for="input-credential" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        <i class="fa-solid fa-key text-blue-600 mr-1"></i> Additional Credential / Endpoint Context (Optional)
+                    </label>
+                    <textarea
+                        id="input-credential"
+                        rows="2"
+                        placeholder="Optional auth/token/form context alongside fetched HTML/CSS/JS..."
+                        class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-center pt-2">
+                <button
+                    type="button"
+                    id="runBtn"
+                    onclick="runAnalysis()"
+                    class="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition cursor-pointer"
+                >
+                    <i class="fa-solid fa-play"></i>
+                    <span id="runBtnText">Run Multi-Agent Investigation</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Agent Verdicts Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+            <div id="agent-phishing" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-bold text-slate-900">Phishing Agent</h3>
+                    <span id="verdict-phishing" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">IDLE</span>
+                </div>
+                <p id="detail-phishing" class="text-xs text-slate-600 mt-2">Judges message, email, or page text for phishing.</p>
+            </div>
+
+            <div id="agent-malware" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-bold text-slate-900">Malware Agent</h3>
+                    <span id="verdict-malware" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">IDLE</span>
+                </div>
+                <p id="detail-malware" class="text-xs text-slate-600 mt-2">Inspects HTML, CSS, JS &amp; MALWARE CSV (Yes/No).</p>
+            </div>
+
+            <div id="agent-network" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-bold text-slate-900">Network Agent</h3>
+                    <span id="verdict-network" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">IDLE</span>
+                </div>
+                <p id="detail-network" class="text-xs text-slate-600 mt-2">Analyzes network traffic input.</p>
+            </div>
+
+            <div id="agent-exploitation" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-bold text-slate-900">Exploitation Agent</h3>
+                    <span id="verdict-exploitation" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">IDLE</span>
+                </div>
+                <p id="detail-exploitation" class="text-xs text-slate-600 mt-2">Checks HTML, CSS, JS &amp; EXPLOITATION CSV for exploits.</p>
+            </div>
+
+            <div id="agent-credential" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-1">
+                    <h3 class="text-sm font-bold text-slate-900">Credential Agent</h3>
+                    <span id="verdict-credential" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">IDLE</span>
+                </div>
+                <p id="detail-credential" class="text-xs text-slate-600 mt-2">Checks HTML, CSS, JS for credential theft.</p>
+            </div>
+        </section>
+
+        <!-- MAD, Moderator, Judge Loop & Final Report -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-4">
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-900 mb-1">Multi-Agent Debate (MAD) &amp; Moderator</h3>
+                    <p id="moderator-box" class="text-xs text-slate-600">Awaiting agent findings...</p>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-sm font-bold text-slate-900">Judge Reinvestigation Questions</h3>
+                        <span id="reinvest-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                            0 / 2 Loops
+                        </span>
                     </div>
-
-                    <div class="input-group">
-                        <label for="file_metadata"><i class="fa-solid fa-file-code"></i> File & Malware Metadata</label>
-                        <textarea id="file_metadata" rows="2" placeholder="e.g. Binary payload dropped in temp directory .exe..."></textarea>
+                    <div id="judge-questions-box" class="text-xs text-slate-600 space-y-1.5 mt-2">
+                        No reinvestigation questions triggered yet.
                     </div>
+                </div>
+            </div>
 
-                    <div class="input-group">
-                        <label for="network_traffic"><i class="fa-solid fa-network-wired"></i> Network Traffic Logs</label>
-                        <textarea id="network_traffic" rows="2" placeholder="e.g. High-frequency SYN flood detected across subnets..."></textarea>
+            <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-4">Final Report</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-blue-50/60 border border-blue-100 rounded-xl p-4 mb-4">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Atk Type</span>
+                        <div id="rep-atk-type" class="text-base font-extrabold text-slate-900 mt-0.5">Awaiting Run</div>
                     </div>
-
-                    <div class="input-group">
-                        <label for="web_payload"><i class="fa-solid fa-globe"></i> Web App Request / Payload</label>
-                        <textarea id="web_payload" rows="2" placeholder="e.g. POST /login payload: ' OR 1=1 --"></textarea>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Sub Type</span>
+                        <div id="rep-sub-type" class="text-sm font-bold text-blue-700 mt-1">—</div>
                     </div>
-
-                    <div class="input-group">
-                        <label for="system_endpoint_logs"><i class="fa-solid fa-server"></i> System & Endpoint Logs</label>
-                        <textarea id="system_endpoint_logs" rows="2" placeholder="e.g. 50 failed SSH authentication attempts..."></textarea>
-                    </div>
-
-                    <button type="submit" id="submitBtn" class="primary-btn">
-                        <span><i class="fa-solid fa-microchip"></i> Execute Multi-Agent Evaluation</span>
-                    </button>
-                </form>
-            </section>
-
-            <!-- Right Column: Agent Fleet & Final Incident Report -->
-            <section class="card output-section">
-                
-                <!-- Agent Fleet Status -->
-                <div class="agent-fleet">
-                    <h3>Specialized Detection Fleet</h3>
-                    <div class="fleet-badges">
-                        <span class="agent-chip" id="chip-phishing"><i class="fa-solid fa-envelope-open-text"></i> Phishing</span>
-                        <span class="agent-chip" id="chip-malware"><i class="fa-solid fa-bug"></i> Malware</span>
-                        <span class="agent-chip" id="chip-network"><i class="fa-solid fa-diagram-project"></i> Network</span>
-                        <span class="agent-chip" id="chip-exploitation"><i class="fa-solid fa-code"></i> Exploit</span>
-                        <span class="agent-chip" id="chip-credential"><i class="fa-solid fa-key"></i> Credential</span>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase text-slate-400">MITRE Technique</span>
+                        <div id="rep-mitre" class="text-xs font-mono font-bold text-slate-800 mt-1">N/A</div>
                     </div>
                 </div>
 
-                <hr class="divider">
-
-                <!-- Loading Spinner -->
-                <div id="loader" class="loader-container hidden">
-                    <div class="spinner"></div>
-                    <p>Agents cross-examining logs & performing debate...</p>
+                <div class="mb-4">
+                    <h4 class="text-xs font-bold uppercase text-slate-600 mb-1.5">Evidence</h4>
+                    <ul id="rep-evidence" class="text-xs font-mono text-slate-700 space-y-1 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <li>No evidence yet.</li>
+                    </ul>
                 </div>
 
-                <!-- Empty State Prompt -->
-                <div id="emptyState" class="empty-state">
-                    <i class="fa-solid fa-shield-virus empty-icon"></i>
-                    <p>Awaiting payload ingestion. Fill inputs on the left and trigger analysis.</p>
+                <div class="mb-4">
+                    <h4 class="text-xs font-bold uppercase text-slate-600 mb-1.5">Reasoning &amp; Explanation</h4>
+                    <p id="rep-reasoning" class="text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        Final explanation from the Judge will appear here.
+                    </p>
                 </div>
 
-                <!-- Results Section -->
-                <div id="results" class="results-container hidden">
-                    
-                    <div class="threat-banner">
-                        <div>
-                            <span class="meta-label">PRIMARY ATTACK TYPE</span>
-                            <h2 id="atkTypeVal" class="threat-title">-</h2>
-                        </div>
-                        <div class="tags">
-                            <span id="subTypeBadge" class="sub-badge">-</span>
-                            <span id="mitreBadge" class="mitre-badge">T0000</span>
-                        </div>
-                    </div>
-
-                    <div class="report-box">
-                        <h4><i class="fa-solid fa-gavel"></i> Moderator Summary</h4>
-                        <p id="moderatorVal" class="summary-text">-</p>
-                    </div>
-
-                    <div class="report-box">
-                        <h4><i class="fa-solid fa-magnifying-glass-chart"></i> Critical Evidence Extracted</h4>
-                        <ul id="evidenceList" class="evidence-list"></ul>
-                    </div>
-
-                    <div class="report-box">
-                        <h4><i class="fa-solid fa-brain"></i> Ultimate Judge Assessment & Verdict</h4>
-                        <p id="reasoningVal" class="reasoning-text">-</p>
-                    </div>
-
-                    <div class="report-box">
-                        <h4><i class="fa-solid fa-timeline"></i> Reconstructed Attack Sequence</h4>
-                        <ol id="atkChainList" class="attack-chain"></ol>
-                    </div>
-
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-600 mb-1.5">Atk Chain</h4>
+                    <ol id="rep-atk-chain" class="text-xs text-slate-700 list-decimal list-inside bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+                        <li>Idle</li>
+                    </ol>
                 </div>
-
-            </section>
-
-        </main>
+            </div>
+        </section>
     </div>
 
     <script>
-        document.getElementById('socForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const loader = document.getElementById('loader');
-            const emptyState = document.getElementById('emptyState');
-            const results = document.getElementById('results');
-            const submitBtn = document.getElementById('submitBtn');
+        const AGENT_KEYS = ["phishing", "malware", "network", "exploitation", "credential"];
 
-            loader.classList.remove('hidden');
-            emptyState.classList.add('hidden');
-            results.classList.add('hidden');
-            submitBtn.disabled = true;
+        function loadDemoData() {
+            document.getElementById("input-url").value = "https://secure-portal-verify.example/auth";
+            document.getElementById("input-network-traffic").value =
+                "src_ip=10.0.1.24,dst_ip=198.51.100.77,dst_port=4444,protocol=TCP,packets=1420,flag=C2_BEACON";
+            document.getElementById("input-malware-csv").value =
+                "sha256,artifact_name,malware_family,detected\n9f86d081884c7d659a2feaa0c55ad015,dropper.js,Malicious Scripts,YES";
+            document.getElementById("input-exploitation-csv").value =
+                "endpoint,payload,exploit_subtype,status\n/api/v1/item,' OR '1'='1,SQL Injection,SUSPICIOUS";
+            document.getElementById("input-phishing").value =
+                "Urgent notice: Your account session will expire in 15 minutes. Verify credentials immediately.";
+            document.getElementById("input-credential").value =
+                "Form captures password and session token and posts to external endpoint.";
+        }
 
-            const payload = {
-                email_content: document.getElementById('email_content').value,
-                file_metadata: document.getElementById('file_metadata').value,
-                network_traffic: document.getElementById('network_traffic').value,
-                web_payload: document.getElementById('web_payload').value,
-                system_endpoint_logs: document.getElementById('system_endpoint_logs').value
+        function clearAll() {
+            ["input-url", "input-network-traffic", "input-malware-csv", "input-exploitation-csv", "input-phishing", "input-credential"]
+                .forEach(id => (document.getElementById(id).value = ""));
+            AGENT_KEYS.forEach(k => {
+                const badge = document.getElementById(`verdict-${k}`);
+                badge.textContent = "IDLE";
+                badge.className = "text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600";
+                document.getElementById(`detail-${k}`).textContent = "Awaiting input...";
+            });
+            document.getElementById("moderator-box").textContent = "Awaiting agent findings...";
+            document.getElementById("judge-questions-box").textContent = "No reinvestigation questions triggered yet.";
+            document.getElementById("reinvest-badge").textContent = "0 / 2 Loops";
+        }
+
+        async function runAnalysis() {
+            const btn = document.getElementById("runBtn");
+            const btnText = document.getElementById("runBtnText");
+            btn.disabled = true;
+            btnText.textContent = "Running Pipeline (Max 2 Judge Loops)...";
+
+            const body = {
+                url: document.getElementById("input-url").value.trim(),
+                network_traffic: document.getElementById("input-network-traffic").value.trim(),
+                malware_csv: document.getElementById("input-malware-csv").value.trim(),
+                exploitation_csv: document.getElementById("input-exploitation-csv").value.trim(),
+                phishing_text: document.getElementById("input-phishing").value.trim(),
+                credential_input: document.getElementById("input-credential").value.trim(),
             };
 
             try {
-                const response = await fetch('/api/v1/analyze', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                const resp = await fetch("/api/v1/analyze", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body),
                 });
-                
-                const data = await response.json();
-                const report = data.final_report;
+                const data = await resp.json();
 
-                document.getElementById('atkTypeVal').innerText = report.atk_type || 'None Detected';
-                document.getElementById('subTypeBadge').innerText = report.sub_type || 'N/A';
-                document.getElementById('mitreBadge').innerText = report.mitre_technique || 'N/A';
-                document.getElementById('moderatorVal').innerText = data.moderator_summary || '-';
-                document.getElementById('reasoningVal').innerText = report.reasoning || '-';
+                const meta = data.url_assets_summary || {};
+                document.getElementById("url-fetch-banner").textContent = meta.url
+                    ? `URL: ${meta.url} | Fetched: ${meta.fetch_success ? "YES" : "NO"} | HTML: ${meta.html_chars || 0}B | CSS: ${meta.css_chars || 0}B | JS: ${meta.js_chars || 0}B`
+                    : "No URL provided; analyzed text, CSV, and network inputs.";
 
-                Object.keys(data.findings || {}).forEach(agent => {
-                    const chip = document.getElementById(`chip-${agent}`);
-                    if (chip) {
-                        if (data.findings[agent].detected) {
-                            chip.classList.add('active-threat');
-                        } else {
-                            chip.classList.remove('active-threat');
-                        }
-                    }
-                });
-
-                const evList = document.getElementById('evidenceList');
-                evList.innerHTML = '';
-                (report.evidence || []).forEach(ev => {
-                    const li = document.createElement('li');
-                    li.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${ev}`;
-                    evList.appendChild(li);
+                const findings = data.findings || {};
+                AGENT_KEYS.forEach(k => {
+                    const f = findings[k] || {};
+                    const badge = document.getElementById(`verdict-${k}`);
+                    const isYes = Boolean(f.detected);
+                    badge.textContent = isYes ? "YES (THREAT)" : "NO (CLEAR)";
+                    badge.className = isYes
+                        ? "text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200"
+                        : "text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200";
+                    document.getElementById(`detail-${k}`).textContent =
+                        `${f.sub_type || "None"} (${Math.round((f.confidence || 0) * 100)}%) — ${f.reasoning || ""}`;
                 });
 
-                const chainList = document.getElementById('atkChainList');
-                chainList.innerHTML = '';
-                (report.atk_chain || []).forEach(step => {
-                    const li = document.createElement('li');
-                    li.innerText = step;
-                    chainList.appendChild(li);
-                });
+                document.getElementById("moderator-box").textContent = data.moderator_summary || "";
+                const loopCount = data.reinvestigation_count || 0;
+                document.getElementById("reinvest-badge").textContent = `${loopCount} / 2 Loops`;
 
-                results.classList.remove('hidden');
+                const qs = data.judge_questions || [];
+                document.getElementById("judge-questions-box").innerHTML = qs.length
+                    ? qs.map(q => `<div class="p-2 rounded bg-blue-50 border border-blue-100"><strong>[R${q.round_number} &rarr; ${q.target_agent}]</strong> ${q.question}</div>`).join("")
+                    : "No reinvestigation questions required.";
+
+                const rep = data.final_report || {};
+                document.getElementById("rep-atk-type").textContent = rep.atk_type || "None";
+                document.getElementById("rep-sub-type").textContent = rep.sub_type || "None";
+                document.getElementById("rep-mitre").textContent = rep.mitre_technique || "N/A";
+                document.getElementById("rep-evidence").innerHTML = (rep.evidence && rep.evidence.length)
+                    ? rep.evidence.map(e => `<li>&bull; ${e}</li>`).join("")
+                    : "<li>No evidence artifacts recorded.</li>";
+                document.getElementById("rep-reasoning").textContent = rep.reasoning || "";
+                document.getElementById("rep-atk-chain").innerHTML = (rep.atk_chain && rep.atk_chain.length)
+                    ? rep.atk_chain.map(s => `<li>${s}</li>`).join("")
+                    : "<li>Normal Operation</li>";
             } catch (err) {
-                alert('Analysis error: ' + err.message);
-                emptyState.classList.remove('hidden');
+                document.getElementById("moderator-box").textContent = `Error calling backend: ${err.message}`;
             } finally {
-                loader.classList.add('hidden');
-                submitBtn.disabled = false;
+                btn.disabled = false;
+                btnText.textContent = "Run Multi-Agent Investigation";
             }
-        });
+        }
     </script>
 </body>
 </html>

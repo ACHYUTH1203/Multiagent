@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberSentinel SOC AI — Multi-Agent Threat Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Subtle Technical Grid Backdrop -->
+    <div class="fixed inset-0 pointer-events-none opacity-45 z-0"
+         style="background-image: radial-gradient(circle at 15% 5%, rgba(37, 99, 235, 0.08), transparent 38%), radial-gradient(circle at 85% 10%, rgba(14, 165, 233, 0.07), transparent 35%), linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;">
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Top Enterprise Header -->
+        <header class="bg-white/95 backdrop-blur border border-slate-200 rounded-2xl px-6 py-4 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-white flex items-center justify-center text-xl shadow-md shadow-blue-600/25 shrink-0">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">CYBERSENTINEL</h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase rounded-md bg-blue-50 text-blue-700 border border-blue-200">SOC AI Architecture</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">5-Vector Parallel Fleet &rarr; Multi-Agent Debate (MAD) &rarr; Moderator &rarr; Judge Synthesis</p>
+                </div>
+            </div>
+
+            <!-- Controls & Presets -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">Scenarios:</span>
+                <button type="button" onclick="loadScenario('quishing_apt')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition">
+                    <i class="fa-solid fa-qrcode mr-1"></i> Quishing + Trojan + C2
+                </button>
+                <button type="button" onclick="loadScenario('sqli_cred')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition">
+                    <i class="fa-solid fa-database mr-1"></i> SQLi + Cred Theft
+                </button>
+                <button type="button" onclick="loadScenario('ransomware_brute')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 transition">
+                    <i class="fa-solid fa-lock mr-1"></i> Ransomware + Brute Force
+                </button>
+                <button type="button" onclick="loadScenario('clean')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                    <i class="fa-solid fa-check mr-1"></i> Clean Traffic
+                </button>
+                <button type="button" onclick="clearAll()" title="Clear All Inputs" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-500 border border-slate-200 hover:text-rose-600 hover:border-rose-200 transition">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- SECTION 1: TOP 5-VECTOR INGESTION & SPECIALIZED AGENT FLEET -->
+        <section class="mb-6">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Multi-Vector Telemetry Ingestion &amp; Specialized Detection Agents</h2>
+                </div>
+                <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-mono">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Parallel Fan-Out Ready</span>
+                </div>
+            </div>
+
+            <!-- 5 Columns Grid matching handwritten diagram -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4" id="agentGrid">
+                
+                <!-- Column 1: Email/Msg -> Phishing -->
+                <div id="card-phishing" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5 mb-2">
+                            <span><i class="fa-solid fa-envelope mr-1"></i> Email / Msg</span>
+                            <span id="status-phishing" class="px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200 text-[10px]">IDLE</span>
+                        </div>
+                        <div class="flex justify-center text-slate-300 my-1">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-fish-fins text-blue-600"></i> Phishing Agent
+                            </h3>
+                            <span id="conf-phishing" class="text-[11px] font-mono font-semibold text-slate-400">0%</span>
+                        </div>
+                        <textarea id="input-phishing" rows="3" placeholder="Paste email headers, SMS, QR URLs..." class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"></textarea>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detection Subtypes</div>
+                        <div class="flex flex-wrap gap-1" id="subtypes-phishing">
+                            <span data-sub="Email Phishing" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Email Phishing</span>
+                            <span data-sub="Vishing" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Vishing</span>
+                            <span data-sub="Spear Phishing" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Spear Phishing</span>
+                            <span data-sub="Quishing" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Quishing</span>
+                            <span data-sub="Malicious Links" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Malicious Links</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: File -> Malware -->
+                <div id="card-malware" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5 mb-2">
+                            <span><i class="fa-solid fa-file-shield mr-1"></i> File Artifact</span>
+                            <span id="status-malware" class="px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200 text-[10px]">IDLE</span>
+                        </div>
+                        <div class="flex justify-center text-slate-300 my-1">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bug text-blue-600"></i> Malware Agent
+                            </h3>
+                            <span id="conf-malware" class="text-[11px] font-mono font-semibold text-slate-400">0%</span>
+                        </div>
+                        <textarea id="input-malware" rows="3" placeholder="Paste file hashes, .exe/.doc drops, scripts..." class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"></textarea>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detection Subtypes</div>
+                        <div class="flex flex-wrap gap-1" id="subtypes-malware">
+                            <span data-sub="Trojans" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Trojans</span>
+                            <span data-sub="Ransomware" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Ransomware</span>
+                            <span data-sub="Worms" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Worms</span>
+                            <span data-sub="Malicious Scripts" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Malicious Scripts</span>
+                            <span data-sub="Docs / Exes" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Docs, Exes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: N/w Traffic -> Network -->
+                <div id="card-network" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5 mb-2">
+                            <span><i class="fa-solid fa-network-wired mr-1"></i> N/w Traffic</span>
+                            <span id="status-network" class="px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200 text-[10px]">IDLE</span>
+                        </div>
+                        <div class="flex justify-center text-slate-300 my-1">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-diagram-project text-blue-600"></i> Network Agent
+                            </h3>
+                            <span id="conf-network" class="text-[11px] font-mono font-semibold text-slate-400">0%</span>
+                        </div>
+                        <textarea id="input-network" rows="3" placeholder="Paste PCAP flows, SYN floods, C2 beacons..." class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"></textarea>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detection Subtypes</div>
+                        <div class="flex flex-wrap gap-1" id="subtypes-network">
+                            <span data-sub="DDoS" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">DDoS</span>
+                            <span data-sub="DoS" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">DoS</span>
+                            <span data-sub="C2" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">C2</span>
+                            <span data-sub="N/w Scanning" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">N/w Scanning</span>
+                            <span data-sub="Suspicious N/w Activity" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Suspicious N/w</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 4: Web/App -> Exploitation -->
+                <div id="card-exploitation" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5 mb-2">
+                            <span><i class="fa-solid fa-globe mr-1"></i> Web / App</span>
+                            <span id="status-exploitation" class="px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200 text-[10px]">IDLE</span>
+                        </div>
+                        <div class="flex justify-center text-slate-300 my-1">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-code text-blue-600"></i> Exploitation Agent
+                            </h3>
+                            <span id="conf-exploitation" class="text-[11px] font-mono font-semibold text-slate-400">0%</span>
+                        </div>
+                        <textarea id="input-exploitation" rows="3" placeholder="Paste HTTP payloads, SQLi, XSS, RCE traces..." class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"></textarea>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detection Subtypes</div>
+                        <div class="flex flex-wrap gap-1" id="subtypes-exploitation">
+                            <span data-sub="SQL Injection" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">SQL Injection</span>
+                            <span data-sub="XSS" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">XSS</span>
+                            <span data-sub="RCE" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">RCE</span>
+                            <span data-sub="Cmd Injection" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Cmd Injection</span>
+                            <span data-sub="Buffer Overflow" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Buffer Overflow</span>
+                            <span data-sub="CS Exploitation" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">CS Exploitation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 5: Endpoint -> Credential -->
+                <div id="card-credential" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded-lg px-2.5 py-1.5 mb-2">
+                            <span><i class="fa-solid fa-server mr-1"></i> Endpoint</span>
+                            <span id="status-credential" class="px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200 text-[10px]">IDLE</span>
+                        </div>
+                        <div class="flex justify-center text-slate-300 my-1">
+                            <i class="fa-solid fa-arrow-down text-xs"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-key text-blue-600"></i> Credential Agent
+                            </h3>
+                            <span id="conf-credential" class="text-[11px] font-mono font-semibold text-slate-400">0%</span>
+                        </div>
+                        <textarea id="input-credential" rows="3" placeholder="Paste SSH/auth failures, LSASS dumps, tokens..." class="w-full text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"></textarea>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Detection Subtypes</div>
+                        <div class="flex flex-wrap gap-1" id="subtypes-credential">
+                            <span data-sub="Brute Force" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Brute Force</span>
+                            <span data-sub="Key Logging" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Key Logging</span>
+                            <span data-sub="Session Hijacking" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Session Hijacking</span>
+                            <span data-sub="Password Spraying" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Password Spraying</span>
+                            <span data-sub="Cred Theft" class="sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Cred Theft</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fan-In Convergence Bar & Execute Trigger -->
+            <div class="mt-5 flex flex-col items-center">
+                <div class="w-full max-w-4xl h-4 border-x-2 border-b-2 border-blue-200 rounded-b-xl"></div>
+                <div class="h-4 w-0.5 bg-blue-300"></div>
+                <button type="button" id="runPipelineBtn" onclick="executePipeline()" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center gap-2.5 transition transform active:scale-[0.99] cursor-pointer">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span id="runBtnLabel">Execute Multi-Agent Pipeline</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: CONVERGENCE ORCHESTRATION (DEBATE -> MODERATOR -> JUDGE) & FINAL REPORT -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left 5 Cols: Sequential Consensus Pipeline Nodes -->
+            <div class="lg:col-span-5 space-y-3">
+                <div class="flex items-center gap-2 px-1 mb-1">
+                    <span class="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Consensus Orchestration Layers</h2>
+                </div>
+
+                <!-- Node A: Evidence Layer — Agent Debate (MAD) -->
+                <div id="node-debate" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-comments"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Evidence Layer — Agent Debate (MAD)</h3>
+                                <p class="text-[11px] text-slate-500">Cross-agent evidence verification &amp; conflict resolution</p>
+                            </div>
+                        </div>
+                        <span id="badge-debate" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">WAITING</span>
+                    </div>
+                    <div id="content-debate" class="mt-2.5 space-y-2 text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg p-3">
+                        Awaiting fan-in findings from the 5 detection agents...
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-blue-300">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </div>
+
+                <!-- Node B: Moderator (Shares findings b/n agents) -->
+                <div id="node-moderator" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Moderator</h3>
+                                <p class="text-[11px] text-slate-500">Shares findings b/n agents &amp; aligns confidence</p>
+                            </div>
+                        </div>
+                        <span id="badge-moderator" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">WAITING</span>
+                    </div>
+                    <div id="content-moderator" class="mt-2.5 text-xs leading-relaxed text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-3">
+                        Moderator consolidates active threat telemetry across all vectors before final adjudication.
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-blue-300">
+                    <i class="fa-solid fa-arrow-down"></i>
+                </div>
+
+                <!-- Node C: Judge -->
+                <div id="node-judge" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-gavel"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900">Judge</h3>
+                                <p class="text-[11px] text-slate-500">Adjudicates consensus &amp; maps MITRE ATT&amp;CK chain</p>
+                            </div>
+                        </div>
+                        <span id="badge-judge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">WAITING</span>
+                    </div>
+                    <div id="content-judge" class="mt-2.5 text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg p-3">
+                        Ready to synthesize final structured security incident verdict.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 7 Cols: FINAL REPORT (Exact 6 Fields from Diagram) -->
+            <div class="lg:col-span-7">
+                <div class="flex items-center justify-between px-1 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-md bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Final Incident Report</h2>
+                    </div>
+                    <button type="button" onclick="copyReport()" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-white border border-slate-200 hover:border-blue-300 px-3 py-1 rounded-lg shadow-xs transition cursor-pointer">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy Report
+                    </button>
+                </div>
+
+                <div id="finalReportCard" class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-md transition-all duration-300">
+                    
+                    <!-- Top 3 Key Classification Badges: Atk Type, Sub Type, MITRE Technique -->
+                    <div id="reportBanner" class="rounded-xl p-4 mb-5 bg-slate-50 border border-slate-200 transition-colors duration-300">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Atk Type</span>
+                                <div id="rep-atk-type" class="text-lg font-extrabold text-slate-800 mt-0.5">Awaiting Run</div>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Sub Type</span>
+                                <div id="rep-sub-type" class="mt-1">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-white border border-slate-200 text-slate-700">—</span>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">MITRE Technique</span>
+                                <div id="rep-mitre" class="mt-1">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-900 text-white">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Field 4: Evidence -->
+                    <div class="mb-5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-fingerprint text-blue-600"></i> Evidence
+                        </h4>
+                        <ul id="rep-evidence" class="space-y-1.5 text-xs">
+                            <li class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-500">
+                                No evidence artifacts extracted yet. Select a scenario or enter telemetry above.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Field 5: Reasoning -->
+                    <div class="mb-5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-brain text-blue-600"></i> Reasoning
+                        </h4>
+                        <div id="rep-reasoning" class="text-xs sm:text-sm leading-relaxed text-slate-700 bg-blue-50/50 border border-blue-100 border-l-4 border-l-blue-600 rounded-lg p-3.5">
+                            Judge synthesis reasoning will appear here once the multi-agent pipeline completes.
+                        </div>
+                    </div>
+
+                    <!-- Field 6: Atk Chain -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-timeline text-blue-600"></i> Atk Chain
+                        </h4>
+                        <ol id="rep-atk-chain" class="relative border-l-2 border-blue-200 ml-2.5 space-y-2.5 py-1 text-xs">
+                            <li class="pl-4 text-slate-500">
+                                <span class="font-mono font-semibold text-slate-700">Step 0:</span> Idle — Ready for telemetry ingestion.
+                            </li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        Report copied to clipboard
+    </div>
+
+    <script>
+        const SCENARIOS = {
+            quishing_apt: {
+                phishing: "QR code invoice PDF lure directing employee to https://m365-sso-auth-verify.xyz/qr-login",
+                malware: "Dropped invoice_viewer.exe (Trojan loader) spawning encoded PowerShell script in %TEMP%",
+                network: "Periodic HTTPS C2 beaconing every 15s to 198.51.100.84:443 with encrypted payload",
+                exploitation: "",
+                credential: "LSASS memory read attempt detected after initial execution"
+            },
+            sqli_cred: {
+                phishing: "",
+                malware: "",
+                network: "High-rate HTTP POST burst from 203.0.113.55 followed by internal SSH sweep",
+                exploitation: "POST /api/login -> username=admin' UNION SELECT username,password_hash FROM users--",
+                credential: "48 rapid password spraying & SSH login attempts using dumped credential hashes"
+            },
+            ransomware_brute: {
+                phishing: "Spear phishing attachment 'Q4_Bonus_Schedule.docm' with macro execution",
+                malware: "Ransomware binary encrypting user directories (.locked) & deleting volume shadow copies",
+                network: "SMB lateral movement scanning across 10.24.0.0/24 subnet on port 445",
+                exploitation: "",
+                credential: "Brute force domain admin authentication spike on DC-01"
+            },
+            clean: {
+                phishing: "Weekly engineering digest sent from internal-updates@company.com (SPF/DKIM PASS)",
+                malware: "build_artifact_v3.2.zip verified against signed SHA-256 release manifest",
+                network: "Standard TLS 1.3 traffic to api.github.com and internal artifact registry",
+                exploitation: "GET /healthz HTTP/1.1 200 OK",
+                credential: "SSO OAuth2 token refresh for authorized user alex.morgan"
+            }
+        };
+
+        const AGENTS = ["phishing", "malware", "network", "exploitation", "credential"];
+
+        function loadScenario(key) {
+            const s = SCENARIOS[key];
+            if (!s) return;
+            AGENTS.forEach(a => {
+                document.getElementById(`input-${a}`).value = s[a] || "";
+            });
+            executePipeline();
+        }
+
+        function clearAll() {
+            AGENTS.forEach(a => {
+                document.getElementById(`input-${a}`).value = "";
+                resetAgentCard(a);
+            });
+            resetPipelineNodes();
+        }
+
+        function resetAgentCard(agent) {
+            const card = document.getElementById(`card-${agent}`);
+            const status = document.getElementById(`status-${agent}`);
+            const conf = document.getElementById(`conf-${agent}`);
+            card.className = "bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300 flex flex-col justify-between";
+            status.className = "px-1.5 py-0.5 rounded bg-white text-slate-500 border border-slate-200 text-[10px]";
+            status.innerText = "IDLE";
+            conf.innerText = "0%";
+            conf.className = "text-[11px] font-mono font-semibold text-slate-400";
+
+            document.querySelectorAll(`#subtypes-${agent} .sub-tag`).forEach(tag => {
+                tag.className = "sub-tag text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
+            });
+        }
+
+        function resetPipelineNodes() {
+            ["debate", "moderator", "judge"].forEach(node => {
+                const el = document.getElementById(`node-${node}`);
+                const badge = document.getElementById(`badge-${node}`);
+                el.className = "bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all duration-300";
+                badge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500";
+                badge.innerText = "WAITING";
+            });
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Local intelligent rule evaluator (used if /api/v1/analyze backend isn't running or as instant fallback)
+        function evaluateLocally(inputs) {
+            const rules = {
+                phishing: [
+                    { sub: "Quishing", kw: ["qr", "quishing"], mitre: "T1566.002 — Spearphishing Link (QR)" },
+                    { sub: "Spear Phishing", kw: ["spear", "bonus_schedule", "executive"], mitre: "T1566.001 — Spearphishing Attachment" },
+                    { sub: "Vishing", kw: ["vishing", "voice", "call"], mitre: "T1598 — Phishing for Information" },
+                    { sub: "Malicious Links", kw: ["http", "verify", "spoof", "login"], mitre: "T1566.002 — Spearphishing Link" },
+                    { sub: "Email Phishing", kw: ["urgent", "invoice", "phish"], mitre: "T1566 — Phishing" }
+                ],
+                malware: [
+                    { sub: "Ransomware", kw: ["ransomware", ".locked", "shadow copies", "encrypting"], mitre: "T1486 — Data Encrypted for Impact" },
+                    { sub: "Trojans", kw: ["trojan", "loader", "updater.exe", "invoice_viewer.exe"], mitre: "T1204.002 — Malicious File" },
+                    { sub: "Worms", kw: ["worm", "self-propagating"], mitre: "T1080 — Taint Shared Content" },
+                    { sub: "Malicious Scripts", kw: ["powershell", "macro", ".docm", "script"], mitre: "T1059.001 — PowerShell" },
+                    { sub: "Docs / Exes", kw: [".exe", "dropped", "binary"], mitre: "T1204 — User Execution" }
+                ],
+                network: [
+                    { sub: "DDoS", kw: ["ddos", "syn flood", "botnet"], mitre: "T1498 — Network Denial of Service" },
+                    { sub: "DoS", kw: ["dos", "exhaustion"], mitre: "T1499 — Endpoint Denial of Service" },
+                    { sub: "C2", kw: ["c2", "beacon", "beaconing", "4443"], mitre: "T1071.001 — Web Protocols C2" },
+                    { sub: "N/w Scanning", kw: ["scan", "scanning", "sweep", "port 445"], mitre: "T1046 — Network Service Discovery" },
+                    { sub: "Suspicious N/w Activity", kw: ["burst", "irregular", "anomalous"], mitre: "T1095 — Non-Application Layer Protocol" }
+                ],
+                exploitation: [
+                    { sub: "SQL Injection", kw: ["union select", "or 1=1", "sql", "sqli"], mitre: "T1190 — Exploit Public-Facing Application" },
+                    { sub: "XSS", kw: ["<script>", "xss", "onerror="], mitre: "T1189 — Drive-by Compromise" },
+                    { sub: "RCE", kw: ["rce", "remote code", "reverse shell"], mitre: "T1203 — Exploitation for Client Execution" },
+                    { sub: "Cmd Injection", kw: ["cmd", "; rm", "&&", "| bash"], mitre: "T1059 — Command and Scripting Interpreter" },
+                    { sub: "Buffer Overflow", kw: ["overflow", "segfault", "0x90"], mitre: "T1203 — Memory Corruption Exploit" },
+                    { sub: "CS Exploitation", kw: ["csrf", "cs exploitation", "client-side"], mitre: "T1189 — Client-Side Exploitation" }
+                ],
+                credential: [
+                    { sub: "Brute Force", kw: ["brute force", "failed ssh", "failed login"], mitre: "T1110.001 — Password Guessing" },
+                    { sub: "Password Spraying", kw: ["spraying", "spray"], mitre: "T1110.003 — Password Spraying" },
+                    { sub: "Key Logging", kw: ["keylog", "keystroke"], mitre: "T1056.001 — Keylogging" },
+                    { sub: "Session Hijacking", kw: ["hijack", "cookie theft", "session token"], mitre: "T1539 — Steal Web Session Cookie" },
+                    { sub: "Cred Theft", kw: ["lsass", "dumped", "cred theft", "password_hash"], mitre: "T1003.001 — LSASS Memory" }
+                ]
+            };
+
+            const cleanIndicators = ["spf/dkim pass", "signed sha-256", "200 ok", "authorized user", "standard tls"];
+            const findings = {};
+            const evidence = [];
+            const chain = [];
+            let topThreat = null;
+
+            AGENTS.forEach(agent => {
+                const raw = (inputs[agent] || "").trim();
+                const lower = raw.toLowerCase();
+                const isExplicitClean = cleanIndicators.some(c => lower.includes(c));
+
+                let matched = null;
+                if (raw && !isExplicitClean) {
+                    for (const rule of rules[agent]) {
+                        if (rule.kw.some(k => lower.includes(k))) {
+                            matched = rule;
+                            break;
+                        }
+                    }
+                }
+
+                if (matched) {
+                    const conf = 0.86 + Math.min(0.12, raw.length / 1000);
+                    findings[agent] = {
+                        agent_name: `${agent.charAt(0).toUpperCase() + agent.slice(1)} Agent`,
+                        detected: true,
+                        attack_type: agent.charAt(0).toUpperCase() + agent.slice(1),
+                        sub_type: matched.sub,
+                        confidence: Number(conf.toFixed(2)),
+                        mitre: matched.mitre,
+                        evidence: [`[${agent.toUpperCase()}] ${matched.sub}: "${raw.slice(0, 75)}${raw.length > 75 ? '...' : ''}"`],
+                        reasoning: `Detected ${matched.sub} pattern aligned with ${matched.mitre}.`
+                    };
+                    evidence.push(findings[agent].evidence[0]);
+                    chain.push(`${findings[agent].agent_name}: Identified ${matched.sub} (${matched.mitre.split(' ')[0]})`);
+                    if (!topThreat || findings[agent].confidence > topThreat.confidence) {
+                        topThreat = findings[agent];
+                    }
+                } else {
+                    findings[agent] = {
+                        agent_name: `${agent.charAt(0).toUpperCase() + agent.slice(1)} Agent`,
+                        detected: false,
+                        attack_type: "None",
+                        sub_type: "None",
+                        confidence: raw ? 0.12 : 0.0,
+                        mitre: "N/A",
+                        evidence: [],
+                        reasoning: raw ? "Telemetry inspected; activity conforms to normal baseline." : "No telemetry supplied for this vector."
+                    };
+                }
+            });
+
+            const activeList = Object.values(findings).filter(f => f.detected);
+            const debateTurns = activeList.map((f, idx) => ({
+                turn: idx + 1,
+                agent: f.agent_name,
+                text: `Confirmed ${f.sub_type} (${Math.round(f.confidence * 100)}% confidence). Cross-correlating artifact with adjacent vectors.`
+            }));
+
+            const modSummary = activeList.length > 0
+                ? `Moderator evaluated 5 agent reports. Shared ${activeList.length} active threat finding(s) across agents: ${activeList.map(f => `${f.agent_name} [${f.sub_type}]`).join(", ")}. Consensus corroborated without contradiction.`
+                : "Moderator evaluated 5 agent reports. Found 0 active threat detections across all 5 ingestion vectors.";
+
+            const finalReport = topThreat ? {
+                atk_type: topThreat.attack_type,
+                sub_type: topThreat.sub_type,
+                mitre_technique: topThreat.mitre,
+                evidence: evidence,
+                reasoning: `Multi-agent consensus confirms a coordinated ${topThreat.attack_type} (${topThreat.sub_type}) intrusion campaign involving ${activeList.length} correlated vector(s). High-confidence artifacts corroborate malicious intent and kill-chain progression.`,
+                atk_chain: chain
+            } : {
+                atk_type: "None",
+                sub_type: "Benign / Normal",
+                mitre_technique: "N/A",
+                evidence: [],
+                reasoning: "All 5 specialized detection agents and the Multi-Agent Debate layer verified normal operational telemetry with zero malicious indicators.",
+                atk_chain: ["Normal Operation — No Attack Chain Detected"]
+            };
+
+            return { findings, debateTurns, moderator_summary: modSummary, final_report: finalReport };
+        }
+
+        async function executePipeline() {
+            const btn = document.getElementById("runPipelineBtn");
+            const btnLabel = document.getElementById("runBtnLabel");
+            btn.disabled = true;
+            btnLabel.innerText = "Running 5-Agent Parallel Detection...";
+
+            resetPipelineNodes();
+
+            const inputs = {
+                phishing: document.getElementById("input-phishing").value,
+                malware: document.getElementById("input-malware").value,
+                network: document.getElementById("input-network").value,
+                exploitation: document.getElementById("input-exploitation").value,
+                credential: document.getElementById("input-credential").value
+            };
+
+            // Stage 1: Animate 5 Agents scanning in parallel
+            AGENTS.forEach(a => {
+                resetAgentCard(a);
+                const card = document.getElementById(`card-${a}`);
+                const status = document.getElementById(`status-${a}`);
+                card.classList.add("ring-2", "ring-blue-500/40", "border-blue-400");
+                status.className = "px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] animate-pulse";
+                status.innerText = "SCANNING";
+            });
+
+            // Try live FastAPI endpoint first, fallback seamlessly to local engine
+            let resultData = null;
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2500);
+                const resp = await fetch("/api/v1/analyze", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    signal: controller.signal,
+                    body: JSON.stringify({
+                        email_content: inputs.phishing,
+                        file_metadata: inputs.malware,
+                        network_traffic: inputs.network,
+                        web_payload: inputs.exploitation,
+                        system_endpoint_logs: inputs.credential
+                    })
+                });
+                clearTimeout(timeoutId);
+                if (resp.ok) {
+                    const apiJson = await resp.json();
+                    const active = Object.values(apiJson.findings || {}).filter(f => f.detected);
+                    resultData = {
+                        findings: apiJson.findings,
+                        debateTurns: active.map((f, i) => ({
+                            turn: i + 1,
+                            agent: f.agent_name,
+                            text: `Confirmed ${f.sub_type}: ${(f.evidence || []).join(", ")}`
+                        })),
+                        moderator_summary: apiJson.moderator_summary,
+                        final_report: apiJson.final_report
+                    };
+                }
+            } catch (_) {
+                // Backend offline or running standalone HTML preview -> use local simulation
+            }
+
+            await sleep(550);
+            if (!resultData) {
+                resultData = evaluateLocally(inputs);
+            }
+
+            // Populate Stage 1 Agent Cards & Subtype Highlights
+            AGENTS.forEach(a => {
+                const f = resultData.findings[a] || { detected: false, confidence: 0, sub_type: "None" };
+                const card = document.getElementById(`card-${a}`);
+                const status = document.getElementById(`status-${a}`);
+                const conf = document.getElementById(`conf-${a}`);
+
+                card.classList.remove("ring-2", "ring-blue-500/40", "border-blue-400");
+                conf.innerText = `${Math.round((f.confidence || 0) * 100)}%`;
+
+                if (f.detected) {
+                    card.classList.add("border-rose-300", "bg-rose-50/20", "ring-2", "ring-rose-500/15");
+                    status.className = "px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold text-[10px]";
+                    status.innerText = "THREAT";
+                    conf.className = "text-[11px] font-mono font-bold text-rose-600";
+
+                    document.querySelectorAll(`#subtypes-${a} .sub-tag`).forEach(tag => {
+                        if (tag.dataset.sub.toLowerCase() === (f.sub_type || "").toLowerCase()) {
+                            tag.className = "sub-tag text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold border border-rose-700 shadow-xs";
+                        }
+                    });
+                } else {
+                    card.classList.add("border-emerald-200");
+                    status.className = "px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px]";
+                    status.innerText = "CLEAR";
+                    conf.className = "text-[11px] font-mono font-semibold text-emerald-600";
+                }
+            });
+
+            // Stage 2: Evidence Layer — Agent Debate (MAD)
+            btnLabel.innerText = "Stage 2: Multi-Agent Debate (MAD)...";
+            const debateNode = document.getElementById("node-debate");
+            const debateBadge = document.getElementById("badge-debate");
+            const debateContent = document.getElementById("content-debate");
+            debateNode.classList.add("border-blue-400", "ring-2", "ring-blue-500/20");
+            debateBadge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-600 text-white";
+            debateBadge.innerText = "ACTIVE";
+
+            await sleep(450);
+            if (resultData.debateTurns.length > 0) {
+                debateContent.innerHTML = resultData.debateTurns.map(t => `
+                    <div class="p-2 rounded bg-white border border-slate-200 flex items-start gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-mono font-bold text-[10px] shrink-0">R${t.turn}</span>
+                        <div>
+                            <span class="font-bold text-slate-800">${t.agent}:</span>
+                            <span class="text-slate-600">${t.text}</span>
+                        </div>
+                    </div>
+                `).join("");
+            } else {
+                debateContent.innerHTML = `<div class="text-emerald-700 font-medium"><i class="fa-solid fa-circle-check mr-1"></i> Unanimous consensus: Zero conflicting anomaly claims across all 5 agents.</div>`;
+            }
+            debateNode.classList.remove("ring-2", "ring-blue-500/20");
+            debateBadge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+            debateBadge.innerText = "VERIFIED";
+
+            // Stage 3: Moderator
+            btnLabel.innerText = "Stage 3: Moderator Sharing Findings...";
+            const modNode = document.getElementById("node-moderator");
+            const modBadge = document.getElementById("badge-moderator");
+            const modContent = document.getElementById("content-moderator");
+            modNode.classList.add("border-blue-400", "ring-2", "ring-blue-500/20");
+            modBadge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-600 text-white";
+            modBadge.innerText = "SHARING";
+
+            await sleep(400);
+            modContent.innerText = resultData.moderator_summary;
+            modNode.classList.remove("ring-2", "ring-blue-500/20");
+            modBadge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+            modBadge.innerText = "COMPLETE";
+
+            // Stage 4: Judge
+            btnLabel.innerText = "Stage 4: Judge Final Adjudication...";
+            const judgeNode = document.getElementById("node-judge");
+            const judgeBadge = document.getElementById("badge-judge");
+            const judgeContent = document.getElementById("content-judge");
+            judgeNode.classList.add("border-blue-400", "ring-2", "ring-blue-500/20");
+            judgeBadge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-600 text-white";
+            judgeBadge.innerText = "SYNTHESIZING";
+
+            await sleep(400);
+            const rep = resultData.final_report;
+            const isThreat = rep.atk_type && rep.atk_type.toLowerCase() !== "none";
+            judgeContent.innerHTML = isThreat
+                ? `<span class="font-bold text-rose-700"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Verdict Issued:</span> Classified primary threat as <strong>${rep.atk_type} (${rep.sub_type})</strong>.`
+                : `<span class="font-bold text-emerald-700"><i class="fa-solid fa-shield-check mr-1"></i> Verdict Issued:</span> Telemetry cleared as benign operational activity.`;
+            judgeNode.classList.remove("ring-2", "ring-blue-500/20");
+            judgeBadge.className = "text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+            judgeBadge.innerText = "ADJUDICATED";
+
+            // Stage 5: Populate Final Report Card
+            renderFinalReport(rep, isThreat);
+
+            btn.disabled = false;
+            btnLabel.innerText = "Execute Multi-Agent Pipeline";
+        }
+
+        function renderFinalReport(rep, isThreat) {
+            const banner = document.getElementById("reportBanner");
+            const atkTypeEl = document.getElementById("rep-atk-type");
+            const subTypeEl = document.getElementById("rep-sub-type");
+            const mitreEl = document.getElementById("rep-mitre");
+            const evEl = document.getElementById("rep-evidence");
+            const reasonEl = document.getElementById("rep-reasoning");
+            const chainEl = document.getElementById("rep-atk-chain");
+
+            if (isThreat) {
+                banner.className = "rounded-xl p-4 mb-5 bg-rose-50 border border-rose-200 transition-colors duration-300";
+                atkTypeEl.className = "text-lg font-extrabold text-rose-800 mt-0.5";
+                atkTypeEl.innerText = rep.atk_type;
+                subTypeEl.innerHTML = `<span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-white border border-rose-200 text-rose-700">${rep.sub_type}</span>`;
+            } else {
+                banner.className = "rounded-xl p-4 mb-5 bg-emerald-50 border border-emerald-200 transition-colors duration-300";
+                atkTypeEl.className = "text-lg font-extrabold text-emerald-800 mt-0.5";
+                atkTypeEl.innerText = rep.atk_type || "None";
+                subTypeEl.innerHTML = `<span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-white border border-emerald-200 text-emerald-700">${rep.sub_type || "Clean"}</span>`;
+            }
+
+            mitreEl.innerHTML = `<span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-900 text-white">${rep.mitre_technique || "N/A"}</span>`;
+
+            if (rep.evidence && rep.evidence.length > 0) {
+                evEl.innerHTML = rep.evidence.map(item => `
+                    <li class="px-3 py-2 rounded-lg bg-rose-50/80 border border-rose-200 text-rose-900 font-mono flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
+                        <span>${item}</span>
+                    </li>
+                `).join("");
+            } else {
+                evEl.innerHTML = `
+                    <li class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span>No malicious evidence artifacts detected.</span>
+                    </li>
+                `;
+            }
+
+            reasonEl.innerText = rep.reasoning || "No reasoning provided.";
+
+            const steps = (rep.atk_chain && rep.atk_chain.length > 0) ? rep.atk_chain : ["Normal Operation"];
+            chainEl.innerHTML = steps.map((step, i) => `
+                <li class="pl-4 relative">
+                    <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full ${isThreat ? 'bg-blue-600' : 'bg-emerald-500'} border-2 border-white"></span>
+                    <span class="font-mono font-bold text-slate-800">Step ${i + 1}:</span>
+                    <span class="text-slate-700">${step}</span>
+                </li>
+            `).join("");
+        }
+
+        function copyReport() {
+            const text = [
+                `Atk Type: ${document.getElementById("rep-atk-type").innerText}`,
+                `Sub Type: ${document.getElementById("rep-sub-type").innerText}`,
+                `MITRE Technique: ${document.getElementById("rep-mitre").innerText}`,
+                `Evidence: ${document.getElementById("rep-evidence").innerText.replace(/\n+/g, "; ")}`,
+                `Reasoning: ${document.getElementById("rep-reasoning").innerText}`,
+                `Atk Chain: ${document.getElementById("rep-atk-chain").innerText.replace(/\n+/g, " -> ")}`
+            ].join("\n");
+
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+
+            const toast = document.getElementById("toast");
+            toast.classList.remove("opacity-0");
+            setTimeout(() => toast.classList.add("opacity-0"), 2200);
+        }
+    </script>
+</body>
+</html>

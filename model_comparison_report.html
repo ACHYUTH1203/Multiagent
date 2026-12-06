@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>High-Latency Multi-Model SOC Benchmark & Stage Failure Report</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 16mm 14mm;
+        }
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --primary-accent: #2563eb;
+            --primary-light: #eff6ff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #d97706;
+        }
+        body {
+            font-family: "DejaVu Sans", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            font-size: 10pt;
+            line-height: 1.45;
+        }
+        .header {
+            border-bottom: 2px solid var(--primary-accent);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 16pt;
+            margin: 0 0 4px 0;
+            color: #0f172a;
+        }
+        .header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 9pt;
+        }
+        .alert-box {
+            background: var(--primary-light);
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid var(--primary-accent);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            color: #1e3a8a;
+            font-size: 9pt;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+        .card h2 {
+            font-size: 11.5pt;
+            margin: 0 0 10px 0;
+            color: #0f172a;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 6px;
+        }
+        .arch-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 8px 0;
+            margin: 0 -8px;
+        }
+        .arch-cell {
+            width: 25%;
+            vertical-align: top;
+            background: var(--primary-light);
+            border: 1px solid #bfdbfe;
+            border-top: 3px solid var(--primary-accent);
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+        .arch-cell h4 {
+            margin: 0 0 4px 0;
+            font-size: 9pt;
+            color: #1e3a8a;
+        }
+        .arch-cell p {
+            margin: 0;
+            font-size: 8pt;
+            color: var(--text-muted);
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 8.8pt;
+        }
+        table.data-table th, table.data-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        table.data-table th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-size: 7.8pt;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .code-tag {
+            font-family: "DejaVu Sans Mono", monospace;
+            font-size: 7.8pt;
+            color: var(--text-muted);
+        }
+        .badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge-blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        .badge-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .badge-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .text-green { color: var(--success); }
+        .text-red { color: var(--danger); }
+        .text-amber { color: var(--warning); }
+        .model-diag-card {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            background: #fcfdff;
+            page-break-inside: avoid;
+        }
+        .model-diag-card:last-child {
+            margin-bottom: 0;
+        }
+        .diag-header {
+            margin-bottom: 8px;
+        }
+        .diag-header h3 {
+            margin: 0 8px 0 0;
+            font-size: 10pt;
+            color: #0f172a;
+            display: inline;
+        }
+        .tag-pill {
+            font-family: "DejaVu Sans Mono", monospace;
+            font-size: 7.8pt;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 1px 6px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            margin-right: 8px;
+        }
+        .diag-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 6px 0;
+            margin: 0 -6px;
+        }
+        .stage-cell {
+            width: 33.33%;
+            vertical-align: top;
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+        }
+        .stage-cell.mad-cell { border-top: 3px solid var(--danger); }
+        .stage-cell.mod-cell { border-top: 3px solid var(--warning); }
+        .stage-cell.judge-cell { border-top: 3px solid var(--primary-accent); }
+        .stage-title {
+            font-size: 8.3pt;
+            font-weight: bold;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        .stage-cell p {
+            margin: 0;
+            font-size: 7.9pt;
+            color: var(--text-secondary);
+            line-height: 1.38;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>High-Latency SOC Benchmark &amp; Stage Failure Report</h1>
+        <p>Comparative Evaluation of Qwen 2.5 3B, Llama 3.2 3B &amp; Mistral Latest Across MAD, Moderator &amp; Judge Nodes</p>
+    </div>
+
+    <div class="alert-box">
+        <strong>Simulated Benchmark Run:</strong> Tracks accuracy, TP/TN/FP/FN confusion metrics, latency, and failure counts at the <strong>MAD (Debate)</strong>, <strong>Moderator</strong>, and <strong>Judge</strong> stages.
+    </div>
+
+    <div class="card">
+        <h2>Multi-Agent Pipeline &amp; Failure Checkpoint Flow</h2>
+        <table class="arch-table">
+            <tr>
+                <td class="arch-cell">
+                    <h4>1. Detection Fleet</h4>
+                    <p>Phishing, Malware, Network, Exploitation &amp; Credential agents score incoming logs.</p>
+                </td>
+                <td class="arch-cell">
+                    <h4>2. MAD Level (Debate)</h4>
+                    <p>Checks evidence consistency and consensus across DebateTurn iterations.</p>
+                </td>
+                <td class="arch-cell">
+                    <h4>3. Moderator Level</h4>
+                    <p>Aggregates agent findings and shares threat context across agents.</p>
+                </td>
+                <td class="arch-cell">
+                    <h4>4. Judge Level</h4>
+                    <p>Produces FinalReport (atk_type, sub_type, MITRE, evidence, reasoning, atk_chain).</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Overall Model Performance Metrics</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Model Name</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Score</th>
+                    <th>Avg Latency</th>
+                    <th>Total Latency</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td><strong>Qwen 2.5 3B</strong> <span class="code-tag">(qwen2.5:3b)</span></td>
+            <td><span class="badge badge-blue">93.00%</span></td>
+            <td>89.81%</td>
+            <td>97.00%</td>
+            <td><strong>93.27%</strong></td>
+            <td><span class="badge badge-amber">18.45s</span></td>
+            <td>92.25s</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Llama 3.2 3B</strong> <span class="code-tag">(llama3.2:3b)</span></td>
+            <td><span class="badge badge-blue">87.50%</span></td>
+            <td>87.88%</td>
+            <td>87.00%</td>
+            <td><strong>87.44%</strong></td>
+            <td><span class="badge badge-amber">24.3s</span></td>
+            <td>121.5s</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Mistral Latest</strong> <span class="code-tag">(mistral:latest)</span></td>
+            <td><span class="badge badge-blue">82.00%</span></td>
+            <td>80.19%</td>
+            <td>85.00%</td>
+            <td><strong>82.52%</strong></td>
+            <td><span class="badge badge-amber">35.8s</span></td>
+            <td>179.0s</td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Verification &amp; Threat Detection Breakdown (TP / TN / FP / FN)</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Model Name</th>
+                    <th>Threats Caught (TP)</th>
+                    <th>Legit Verified (TN)</th>
+                    <th>False Positives (FP)</th>
+                    <th>Missed Threats (FN)</th>
+                    <th>Total Samples</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td><strong>Qwen 2.5 3B</strong></td>
+            <td class="text-green"><strong>97</strong></td>
+            <td class="text-green"><strong>89</strong></td>
+            <td class="text-red"><strong>11</strong></td>
+            <td class="text-amber"><strong>3</strong></td>
+            <td>200</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Llama 3.2 3B</strong></td>
+            <td class="text-green"><strong>87</strong></td>
+            <td class="text-green"><strong>88</strong></td>
+            <td class="text-red"><strong>12</strong></td>
+            <td class="text-amber"><strong>13</strong></td>
+            <td>200</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Mistral Latest</strong></td>
+            <td class="text-green"><strong>85</strong></td>
+            <td class="text-green"><strong>79</strong></td>
+            <td class="text-red"><strong>21</strong></td>
+            <td class="text-amber"><strong>15</strong></td>
+            <td>200</td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Failure Point Matrix (MAD vs. Moderator vs. Judge)</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Model Name</th>
+                    <th>MAD Level Failures</th>
+                    <th>Moderator Level Failures</th>
+                    <th>Judge Level Failures</th>
+                    <th>Total Stage Anomalies</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td><strong>Qwen 2.5 3B</strong></td>
+            <td><span class="badge badge-red">5 failures</span></td>
+            <td><span class="badge badge-amber">6 failures</span></td>
+            <td><span class="badge badge-blue">3 failures</span></td>
+            <td><strong>14 anomalies</strong></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Llama 3.2 3B</strong></td>
+            <td><span class="badge badge-red">9 failures</span></td>
+            <td><span class="badge badge-amber">8 failures</span></td>
+            <td><span class="badge badge-blue">8 failures</span></td>
+            <td><strong>25 anomalies</strong></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Mistral Latest</strong></td>
+            <td><span class="badge badge-red">14 failures</span></td>
+            <td><span class="badge badge-amber">12 failures</span></td>
+            <td><span class="badge badge-blue">10 failures</span></td>
+            <td><strong>36 anomalies</strong></td>
+        </tr>
+        
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Where Each Model Failed by Stage</h2>
+        
+        <div class="model-diag-card">
+            <div class="diag-header">
+                <h3>Qwen 2.5 3B <span class="tag-pill">qwen2.5:3b</span></h3>
+                <span class="badge badge-blue">Acc: 93.00% | F1: 93.27%</span>
+            </div>
+            <div class="diag-grid">
+                <div class="stage-box mad-box">
+                    <div class="stage-title">MAD Level (Agent Debate) — <strong>5</strong></div>
+                    <p>Minor over-validation of benign correlation flags across 5 runs (DebateTurn round 1); 3 cases resolved before final verdict, leaving 2 false positives and 3 missed edge threats.</p>
+                </div>
+                <div class="stage-box mod-box">
+                    <div class="stage-title">Moderator Level — <strong>6</strong></div>
+                    <p>Consolidated 6 noisy/incomplete agent summaries into overly broad threat clusters, elevating false alarm pressure on borderline payloads.</p>
+                </div>
+                <div class="stage-box judge-box">
+                    <div class="stage-title">Judge Level (FinalReport) — <strong>3</strong></div>
+                    <p>FinalReport synthesis failed on 3 edge cases where low-confidence indicators were prioritized over primary attack chains or MITRE mappings drifted.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="model-diag-card">
+            <div class="diag-header">
+                <h3>Llama 3.2 3B <span class="tag-pill">llama3.2:3b</span></h3>
+                <span class="badge badge-blue">Acc: 87.50% | F1: 87.44%</span>
+            </div>
+            <div class="diag-grid">
+                <div class="stage-box mad-box">
+                    <div class="stage-title">MAD Level (Agent Debate) — <strong>9</strong></div>
+                    <p>9 debate turns showed counter-evidence drift or premature consensus agreement when multi-vector logs were sparse.</p>
+                </div>
+                <div class="stage-box mod-box">
+                    <div class="stage-title">Moderator Level — <strong>8</strong></div>
+                    <p>8 moderator passes dropped secondary fleet evidence or merged distinct attack vectors into a single summary.</p>
+                </div>
+                <div class="stage-box judge-box">
+                    <div class="stage-title">Judge Level (FinalReport) — <strong>8</strong></div>
+                    <p>8 final incident reports suffered from incomplete atk_chain ordering or dropped high-confidence findings in FinalReport schema synthesis.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="model-diag-card">
+            <div class="diag-header">
+                <h3>Mistral Latest <span class="tag-pill">mistral:latest</span></h3>
+                <span class="badge badge-blue">Acc: 82.00% | F1: 82.52%</span>
+            </div>
+            <div class="diag-grid">
+                <div class="stage-box mad-box">
+                    <div class="stage-title">MAD Level (Agent Debate) — <strong>14</strong></div>
+                    <p>14 debate rounds amplified unverified suspicious indicators (21 false positives), creating conflicting arguments across agents.</p>
+                </div>
+                <div class="stage-box mod-box">
+                    <div class="stage-title">Moderator Level — <strong>12</strong></div>
+                    <p>12 moderator summaries over-weighted low-confidence alerts and blurred benign operational traffic with active threats.</p>
+                </div>
+                <div class="stage-box judge-box">
+                    <div class="stage-title">Judge Level (FinalReport) — <strong>10</strong></div>
+                    <p>10 judge evaluations produced misclassified sub_type labels or inconsistent MITRE technique mappings under heavy latency.</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</body>
+</html>
